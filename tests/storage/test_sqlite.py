@@ -35,7 +35,7 @@ def test_duplicate_artifact_is_idempotent(tmp_path: Path):
     initialize(db)
     first = record_artifact(db, **values())
     second = record_artifact(db, **values())
-    assert first == second
+    assert first[0] == second[0]
     assert first[1] is True
     assert second[1] is False
 
