@@ -23,5 +23,6 @@ def test_variable_filename_reports_must_be_resolved_from_catalogue():
         NSEReportId.FO_PARTICIPANT_VOLUME,
         NSEReportId.FO_DAILY_SETTLEMENT,
         NSEReportId.FO_CONTRACT_MASTER,
+        NSEReportId.INDEX_DAILY_SNAPSHOT,
     ):
         assert get_report_spec(report_id).expected_filename(date(2026, 12, 3)) is None
