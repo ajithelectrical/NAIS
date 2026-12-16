@@ -19,6 +19,7 @@ class NSEReportId(StrEnum):
     FO_PARTICIPANT_VOLUME = "fo_participant_wise_trading_volume"
     FO_DAILY_SETTLEMENT = "fo_daily_settlement_prices"
     FO_CONTRACT_MASTER = "fo_mii_contract_file"
+    INDEX_DAILY_SNAPSHOT = "index_daily_snapshot"
 
 @dataclass(frozen=True, slots=True)
 class NSEReportSpec:
@@ -58,6 +59,10 @@ REPORTS: dict[NSEReportId, NSEReportSpec] = {
     NSEReportId.FO_CONTRACT_MASTER: NSEReportSpec(
         NSEReportId.FO_CONTRACT_MASTER, "F&O-MII Contract File (NSE Exclusive)",
         FO_REPORTS_URL, None, ".csv.gz",
+    ),
+    NSEReportId.INDEX_DAILY_SNAPSHOT: NSEReportSpec(
+        NSEReportId.INDEX_DAILY_SNAPSHOT, "Daily Snapshot (Indices)",
+        CM_REPORTS_URL, None, ".csv",
     ),
 }
 
