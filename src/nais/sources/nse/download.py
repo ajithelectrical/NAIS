@@ -89,7 +89,11 @@ def download_report(
     assert body is not None
     digest = hashlib.sha256(body).hexdigest()
     if destination.exists():
-        existing_digest = hashlib.sha256(destination.read_bytes()).hexdigest()
+        existing_hash = hashlib.sha256()
+        with destination.open("rb") as existing_file:
+            for chunk in iter(lambda: existing_file.read(1024 * 1024), b""):
+                existing_hash.update(chunk)
+        existing_digest = existing_hash.hexdigest()
         if existing_digest != digest:
             raise DownloadError(f"refusing to overwrite different existing artifact: {destination}")
         return DownloadResult(
@@ -104,10 +108,13 @@ def download_report(
             temp.write(body)
             temp.flush()
             os.fsync(temp.fileno())
-        # Recheck before replace to avoid silently replacing a concurrent artifact.
-        if destination.exists():
-            raise DownloadError(f"destination appeared during download: {destination}")
-        os.replace(temp_name, destination)
+        # Hard-link creation is atomic and fails if another writer created the target.
+        # Both paths are in the same directory/filesystem by construction.
+        try:
+            os.link(temp_name, destination)
+        except FileExistsError as exc:
+            raise DownloadError(f"destination appeared during download: {destination}") from exc
+        os.unlink(temp_name)
         temp_name = None
     finally:
         if temp_name is not None:
