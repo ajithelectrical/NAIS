@@ -5,9 +5,17 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Nightly regression check at 00:00 India Standard Time (18:30 UTC).
+    - cron: "30 18 * * 1-5"
 
 permissions:
   contents: read
+
+concurrency:
+  group: nais-tests-\${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
