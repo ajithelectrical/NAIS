@@ -13,7 +13,7 @@ def zipped(name: str, payload: bytes) -> bytes:
         archive.writestr(name, payload)
     return stream.getvalue()
 
-def test_inspect_valid_udiff_csv_preserves_header_and_row_count():
+def test_inspect_structurally_valid_csv_preserves_header_and_row_count():
     data = zipped("bhavcopy.csv", b"TradDt,TckrSymb,ClsPric\n2026-12-16,NIFTY,25000.00\n")
     result = inspect_udiff_zip(data)
     assert result.headers == ("TradDt", "TckrSymb", "ClsPric")
