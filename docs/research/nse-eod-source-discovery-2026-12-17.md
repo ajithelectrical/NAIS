@@ -41,6 +41,11 @@ The current catalogue still lists both UDiFF Common Bhavcopy Final ZIP reports a
 - Participant-wise OI/volume reports are category aggregates. They do not disclose individual client positions or establish institutional intent.
 - Daily EOD reports do not provide intraday tick history or 5-minute candles.
 
+## UDiFF implementation references
+The official NSE Forms & Formats page publishes UDiFF guidance and catalogue versions 1.0 through 4.0, plus a Bhavcopy format workbook and sample test archive. The page identifies the Bhavcopy format workbook and sample test file as common references for CM, FO, CD and COM segments. These are the primary schema authority for implementation; the daily report parser must be versioned against the relevant catalogue and format workbook.
+
+Direct retrieval of the NSE archive sample and workbook was attempted from the current execution environment but failed. They have not been inspected locally. Do not mark any schema as verified until those files are retrieved and inspected.
+
 ## Implementation constraints / unresolved checks
 1. The web research environment exposed catalogue names and sample filenames but did not provide downloadable bytes to this runtime. No raw NSE artifact has yet been downloaded or parsed.
 2. The report page's live link resolution and request requirements must be implemented and smoke-tested from the target Windows/Python 3.12 runtime.
