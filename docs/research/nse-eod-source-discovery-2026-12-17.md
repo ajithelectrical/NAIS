@@ -9,7 +9,8 @@
 ## Reports selected for NAIS
 | NAIS purpose | NSE catalogue report | Initial use |
 |---|---|---|
-| Nifty Spot / cash-market context | CM-UDiFF Common Bhavcopy Final (ZIP) | Daily CM instrument records; confirm whether separate index-close report is needed |
+| Nifty Spot / cash-market context | CM-UDiFF Common Bhavcopy Final (ZIP) | Daily CM instrument records |
+| Nifty index close / OHLC | Daily Snapshot (CSV), e.g. `ind_close_all_03122026.csv` | Separate index-level daily snapshot; validate exact fields and Nifty 50 row identity |
 | Nifty Futures and Options | F&O-UDiFF Common Bhavcopy Final (ZIP) | Contract-level daily OHLC, volume and OI fields, subject to schema inspection |
 | Participant positioning context | F&O-Participant wise Open Interest (CSV) | Aggregate participant-category OI; not individual client positioning |
 | Participant activity context | F&O-Participant wise Trading Volumes (CSV) | Aggregate participant-category activity |
@@ -25,6 +26,7 @@ The official NSE catalogue displayed these examples:
 - `fao_participant_oi_03122026.csv`
 - `fao_participant_vol_03122026.csv`
 - `FOSett_prce_03122026.csv`
+- `ind_close_all_03122026.csv`
 
 The UDiFF final ZIP filename pattern is represented in `src/nais/sources/nse/catalog.py`. Reports whose filenames vary by date and report generation are intentionally resolved from the live catalogue, not guessed.
 
@@ -44,7 +46,7 @@ The current catalogue still lists both UDiFF Common Bhavcopy Final ZIP reports a
 2. The report page's live link resolution and request requirements must be implemented and smoke-tested from the target Windows/Python 3.12 runtime.
 3. Inspect a real CM and FO UDiFF ZIP before defining columns, numeric types, null sentinels, row uniqueness or instrument filters.
 4. Inspect the official `New Bhavcopy Format readme.xlsx` before finalizing schema contracts.
-5. Verify the current index-close report separately.
+5. The catalogue exposes a separate `Daily Snapshot (csv)` report with a sample filename `ind_close_all_03122026.csv`; inspect its live download and confirm the NIFTY 50 index row and fields.
 6. Confirm permitted storage, reuse and redistribution terms before exposing any downloaded report through a public service.
 
 ## Source references
