@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS nse_artifact_ledger (
     retrieved_at TEXT NOT NULL,
     media_type TEXT,
     schema_version TEXT,
+    validation_status TEXT NOT NULL DEFAULT 'captured' CHECK(validation_status IN ('captured','valid','quarantined')),
+    validation_message TEXT,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
     UNIQUE(report_id, exchange_date, sha256)
 );
@@ -52,6 +54,8 @@ def record_artifact(
     retrieved_at: str,
     media_type: str | None = None,
     schema_version: str | None = None,
+    validation_status: str = 'captured',
+    validation_message: str | None = None,
 ) -> tuple[int, bool]:
     """Insert provenance once; return (artifact_id, inserted_new_record)."""
     if not report_id.strip() or not filename.strip():
@@ -60,16 +64,20 @@ def record_artifact(
         raise ValueError("sha256 must be a 64-character hexadecimal digest")
     if byte_count < 0:
         raise ValueError("byte_count cannot be negative")
+    if validation_status not in {'captured', 'valid', 'quarantined'}:
+        raise ValueError("invalid validation_status")
     if not source_url.startswith("https://"):
         raise ValueError("source_url must use HTTPS")
     with connect(database_path) as connection:
         cursor = connection.execute(
             """INSERT OR IGNORE INTO nse_artifact_ledger
             (report_id, exchange_date, filename, source_url, local_path,
-             sha256, byte_count, retrieved_at, media_type, schema_version)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+             sha256, byte_count, retrieved_at, media_type, schema_version,
+             validation_status, validation_message)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (report_id, exchange_date, filename, source_url, local_path,
-             sha256.lower(), byte_count, retrieved_at, media_type, schema_version),
+             sha256.lower(), byte_count, retrieved_at, media_type, schema_version,
+             validation_status, validation_message),
         )
         inserted = cursor.rowcount == 1
         row = connection.execute(
@@ -80,3 +88,22 @@ def record_artifact(
         if row is None:
             raise RuntimeError("artifact ledger insert did not produce a record")
         return int(row["artifact_id"]), inserted
+
+
+def update_validation_status(
+    database_path: Path | str,
+    *,
+    artifact_id: int,
+    status: str,
+    message: str | None = None,
+) -> None:
+    """Record structural validation outcome for a captured artifact."""
+    if status not in {"valid", "quarantined"}:
+        raise ValueError("status must be 'valid' or 'quarantined'")
+    with connect(database_path) as connection:
+        cursor = connection.execute(
+            "UPDATE nse_artifact_ledger SET validation_status=?, validation_message=? WHERE artifact_id=?",
+            (status, message, artifact_id),
+        )
+        if cursor.rowcount != 1:
+            raise KeyError(f"artifact_id not found: {artifact_id}")
