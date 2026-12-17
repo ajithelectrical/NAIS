@@ -60,3 +60,22 @@ Direct retrieval of the NSE archive sample and workbook was attempted from the c
 - NSE Circular 48/2026: https://nsearchives.nseindia.com/content/circulars/MSD74764.pdf
 - NSE Circular 71/2026: https://nsearchives.nseindia.in/content/circulars/MSD77208.pdf
 - NSE deferment circular NSE/MSD/77581: https://nsearchives.nseindia.com/content/circulars/MSD77581.pdf
+
+
+## Official UDiFF catalogue verification update — 2026-12-17
+
+A fresh review of the official NSE Forms & Formats page confirms that NSE publishes:
+- UDiFF guidance and catalogue versions 1.0, 2.0, 3.0 and 4.0;
+- a common Bhavcopy file-format document;
+- sample test files for the Bhavcopy report across CM, FO, CD and COM segments.
+
+The page was updated 30 June 2026 according to its displayed update note. This verifies the existence and official location of the format authority, but it does **not** verify the exact field schema in the downloadable files. The workbook and sample archive bytes still need to be obtained and inspected before any parser field mapping is approved.
+
+The current NSE reports page also visibly lists both CM-UDiFF Common Bhavcopy Final and the corresponding FO UDiFF report, alongside a DAT Bhavcopy report. Legacy CM CSV Bhavcopy entries are explicitly labelled discontinued in favour of UDiFF. The implementation should therefore resolve the live report item by its catalogue display name and actual link rather than assuming one format or filename forever.
+
+### Fresh official web evidence
+- Forms & Formats / UDiFF catalogue and samples: https://www.nseindia.in/static/resources/forms-formats-members
+- Current CM reports catalogue: https://www.nseindia.in/all-reports/
+- NSE Circular 48/2026 on DAT dissemination and proposed legacy-format changes: https://nsearchives.nseindia.com/content/circulars/MSD74764.pdf
+
+**Evidence boundary:** This update is a catalogue-level verification only. No claim is made that CM/FO UDiFF field names, types, null conventions, uniqueness keys or business semantics have been validated against downloaded official sample bytes.
