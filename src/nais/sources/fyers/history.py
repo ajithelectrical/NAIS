@@ -121,6 +121,7 @@ def write_contract_csv(path: Path, rows: Iterable[Mapping[str, Any]]) -> tuple[i
 def collect_contract(
     client: FyersClient, *, symbol: str, start: date, end: date,
     output_dir: Path, expired: bool = False, include_oi: bool = True,
+    budget_ledger_path: Path | None = None,
 ) -> dict[str, Any]:
     """Fetch one exact futures contract in bounded chunks and persist its CSV."""
     all_rows: dict[int, dict[str, Any]] = {}
@@ -131,6 +132,10 @@ def collect_contract(
             "range_from": chunk.start.isoformat(), "range_to": chunk.end.isoformat(),
         }
         if expired:
+            # Reserve before every request; failed/no_data calls still consume provider quota.
+            from .discovery import reserve_expired_requests
+            ledger = budget_ledger_path or (output_dir / ".fyers_expired_request_budget.json")
+            reserve_expired_requests(ledger, request_count=1)
             payload["include_oi"] = "1" if include_oi else "0"
             response = client.fno_historical_data(payload)
         else:
