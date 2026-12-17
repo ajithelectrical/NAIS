@@ -30,3 +30,16 @@
 ## Explicit non-goals
 
 This evidence note does not authorize broker feeds, authenticated Extranet access, live market-data collection, canonical OHLCV mapping, analytics engines, or changes to Quarter Theory / Virgin / VWAP methodology. No credentials or market-data payloads are included.
+
+## Follow-up public-page observation (17 December 2026)
+
+A fresh indexed retrieval of NSE's public pages returned the following additional observations:
+
+- The CM catalogue retrieval showed a dated report group for **29 October 2026**, including a file displayed as `BhavCopy_NSE_CM_0_0_0_20261029_F_0000.csv.zip`.
+- The derivatives catalogue retrieval showed dated UDiFF report groups for other segments (including COM and CD) and continues to list **F&O-UDiFF Common Bhavcopy Final (zip)** as a selectable report category. The retrieved excerpt did not expose a dated FO download link.
+- These indexed results confirm that dated UDiFF file links are rendered in the public report catalogue, but they do not reveal the underlying request contract, supported query parameters, or a stable programmatic date-selection interface.
+- A direct page-open attempt from this environment returned a regional service-unavailable message. Therefore, the live page HTML, link targets, and request sequence could not be independently inspected in this run.
+
+Sources checked: [NSE CM All Reports](https://www.nseindia.in/all-reports), [NSE Derivatives All Reports](https://nseindia.in/all-reports-derivatives), and [NSE circular NSE/MSD/74764](https://nsearchives.nseindia.com/content/circulars/MSD74764.pdf).
+
+**Decision:** keep automated discovery blocked pending a reproducible, officially supportable link/date contract. Do not derive URL templates from one indexed filename, and do not treat search-engine indexed text as a substitute for official API documentation.
