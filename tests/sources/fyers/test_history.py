@@ -51,3 +51,29 @@ def test_collect_writes_csv_and_manifest(tmp_path: Path):
     assert result["request_count"] == 1
     assert Path(result["csv_path"]).exists()
     assert Path(result["csv_path"]).with_suffix(".manifest.json").exists()
+
+
+class FakeExpiredClient:
+    def __init__(self):
+        self.calls = 0
+    def history(self, data):
+        raise AssertionError("unexpected active endpoint")
+    def fno_historical_data(self, data):
+        self.calls += 1
+        return {"s": "no_data", "candles": []}
+
+
+def test_expired_collection_reserves_each_request_in_persistent_ledger(tmp_path: Path):
+    from datetime import timedelta
+    start = date(2026, 1, 1)
+    end = start + timedelta(days=100)
+    client = FakeExpiredClient()
+    ledger = tmp_path / "budget.json"
+    result = collect_contract(
+        client, symbol="NSE:NIFTY26JANFUT", start=start, end=end,
+        output_dir=tmp_path / "data", expired=True, budget_ledger_path=ledger,
+    )
+    assert client.calls == 2
+    assert result["request_count"] == 2
+    import json
+    assert json.loads(ledger.read_text())[date.today().isoformat()] == 2
