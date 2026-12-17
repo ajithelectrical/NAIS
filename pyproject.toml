@@ -7,9 +7,10 @@ name = "nais"
 version = "0.1.0"
 description = "Nifty AI Intelligence System"
 requires-python = ">=3.12,<3.13"
-dependencies = []\n\n[project.optional-dependencies]\nfyers = ["fyers-apiv3>=3.1.7"]\ndev = ["pytest>=8.0"]
+dependencies = []
 
 [project.optional-dependencies]
+fyers = ["fyers-apiv3>=3.1.7"]
 dev = ["pytest>=8.0"]
 
 [project.scripts]
