@@ -3,7 +3,8 @@ import sys
 import nais.cli as cli
 
 
-def test_cli_help_exposes_fyers_collection(capsys):
+def test_cli_help_exposes_fyers_collection(capsys, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["nais"])
     assert cli.main() == 0
     assert "fyers" in capsys.readouterr().out
 
