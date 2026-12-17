@@ -19,3 +19,14 @@ def test_fyers_collect_dispatches_without_network(monkeypatch):
     assert len(called) == 1
     assert called[0].symbol == "NSE:NIFTY27JANFUT"
     assert called[0].expired is False
+
+
+def test_fyers_discover_dispatches_without_network(monkeypatch):
+    called = []
+    monkeypatch.setattr(cli, "_fyers_discover", lambda args: called.append(args) or 0)
+    monkeypatch.setattr(sys, "argv", [
+        "nais", "fyers", "discover", "--start", "2025-12-17", "--end", "2026-12-17",
+    ])
+    assert cli.main() == 0
+    assert len(called) == 1
+    assert called[0].underlying == "NSE:NIFTY50-INDEX"
