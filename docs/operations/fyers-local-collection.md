@@ -25,6 +25,16 @@ The equivalent CLI is:
 
 The FYERS Futures Chain API lists currently available contracts; the expired workflow is expiry dates -> exact expired contract symbols -> expired candles. Discovery is available as a tested library layer. The current CLI intentionally collects one exact symbol per invocation rather than silently selecting or substituting a continuous futures symbol. Confirm each exact symbol from FYERS discovery/Symbol Master before collection.
 
+## Contract discovery
+
+Before collecting a date range, discover the exact active and expired contract symbols:
+
+```powershell
+.\.venv\Scripts\python.exe -m nais.cli fyers discover --start 2025-12-17 --end 2026-12-17 --output data/fyers/contracts.json
+```
+
+The command uses FYERS Futures Chain for currently listed contracts and the expiry-date/underlying-symbol APIs for expired contracts. It records the exact returned symbols; it does not invent a continuous symbol or infer a contract's first trading date. Review the generated JSON and collect each applicable contract with `fyers collect`. The expired daily request ledger may require collection to be spread across multiple days.
+
 ## Data output
 
 Data is written under the ignored local `data/fyers/` directory by default. Each exact contract receives a normalized five-minute CSV and a JSON manifest with request count, row count, and SHA-256. The expired-request budget ledger is also local. Do not commit credentials, tokens, CSV market data, manifests, or budget ledgers.
