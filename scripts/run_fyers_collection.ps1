@@ -28,4 +28,4 @@ if (-not $env:FYERS_CLIENT_ID -or -not $env:FYERS_ACCESS_TOKEN) {
     exit 2
 }
 Write-Host "FYERS credentials detected (values hidden)."
-Write-Host "Collector adapter is installed. Contract discovery and authenticated run command are the next activation step."
+Write-Host "FYERS authentication variables are present. The collector adapter is staged; contract discovery and run orchestration remain to be completed before requesting candles."
