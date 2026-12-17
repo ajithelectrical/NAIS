@@ -63,6 +63,8 @@ def parse_candles(response: Mapping[str, Any], *, expired: bool = False) -> tupl
         raise FyersDataError("FYERS response candles must be a list")
     columns = response.get("columns") if expired else None
     names = list(columns) if isinstance(columns, list) else list(CORE_COLUMNS)
+    if not expired and raw and len(raw[0]) == 7:
+        names = list(CORE_COLUMNS) + ["open_interest"]
     if tuple(names[:6]) != CORE_COLUMNS:
         raise FyersDataError("FYERS candle core columns do not match the documented schema")
     result: list[dict[str, Any]] = []
