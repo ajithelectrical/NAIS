@@ -1,7 +1,7 @@
 """FYERS futures expiry and expired-contract discovery."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 import json
@@ -11,6 +11,7 @@ from .history import FyersDataError
 
 
 class DiscoveryClient:
+    def futures_chain(self, data: dict[str, str]) -> dict[str, Any]: ...
     def expiry_dates(self, data: dict[str, str]) -> dict[str, Any]: ...
     def history_underlying_symbols(self, data: dict[str, str]) -> dict[str, Any]: ...
 
@@ -23,6 +24,38 @@ def _ok(response: Mapping[str, Any], operation: str) -> Mapping[str, Any]:
         )
     return response
 
+
+def discover_active_futures(
+    client: DiscoveryClient, *, underlying: str, start: date, end: date
+) -> list[dict[str, str]]:
+    """Resolve current futures symbols whose expiry overlaps the requested range.
+
+    The chain does not establish a contract's first trading date; actual candle
+    availability is verified by the collector.
+    """
+    if end < start:
+        raise ValueError("end must not precede start")
+    response = _ok(client.futures_chain({"symbol": underlying}), "active futures-chain discovery")
+    data = response.get("data")
+    if not isinstance(data, list):
+        raise FyersDataError("futures-chain response data must be a list")
+    discovered: list[dict[str, str]] = []
+    for item in data:
+        if not isinstance(item, Mapping):
+            raise FyersDataError("futures-chain entry must be an object")
+        symbol = item.get("symbol")
+        raw_expiry = item.get("expiry")
+        if not isinstance(symbol, str) or not symbol.startswith("NSE:"):
+            raise FyersDataError("FYERS returned an invalid active futures symbol")
+        if not raw_expiry:
+            continue
+        try:
+            expiry = datetime.fromtimestamp(int(raw_expiry), timezone.utc).date()
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise FyersDataError("FYERS futures-chain entry has an invalid expiry") from exc
+        if expiry >= start:
+            discovered.append({"symbol": symbol, "expiry": expiry.isoformat(), "contract_type": "active"})
+    return sorted(discovered, key=lambda row: (row["expiry"], row["symbol"]))
 
 def discover_expired_futures(
     client: DiscoveryClient, *, underlying: str, start: date, end: date
