@@ -1,25 +1,21 @@
-from nais.cli import main
+import sys
+
+import nais.cli as cli
 
 
 def test_cli_help_exposes_fyers_collection(capsys):
-    try:
-        main()
-    except SystemExit as exc:
-        assert exc.code == 0
-    output = capsys.readouterr().out
-    assert "fyers" in output
+    assert cli.main() == 0
+    assert "fyers" in capsys.readouterr().out
 
 
-def test_fyers_collect_requires_exact_symbol_and_dates():
-    try:
-        main_args = ["fyers", "collect", "--symbol", "NSE:NIFTY27JANFUT", "--start", "2026-12-01", "--end", "2026-12-17"]
-        import sys
-        original = sys.argv
-        sys.argv = ["nais", *main_args]
-        try:
-            assert main() == 0
-        finally:
-            sys.argv = original
-    except Exception as exc:
-        # Collection requires local FYERS credentials; this test only verifies parser path.
-        assert "FYERS_CLIENT_ID" in str(exc) or "fyers" in str(exc).lower()
+def test_fyers_collect_dispatches_without_network(monkeypatch):
+    called = []
+    monkeypatch.setattr(cli, "_fyers_collect", lambda args: called.append(args) or 0)
+    monkeypatch.setattr(sys, "argv", [
+        "nais", "fyers", "collect", "--symbol", "NSE:NIFTY27JANFUT",
+        "--start", "2026-12-01", "--end", "2026-12-17",
+    ])
+    assert cli.main() == 0
+    assert len(called) == 1
+    assert called[0].symbol == "NSE:NIFTY27JANFUT"
+    assert called[0].expired is False
