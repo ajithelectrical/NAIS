@@ -2,11 +2,18 @@ from datetime import date
 from pathlib import Path
 import pytest
 
-from nais.sources.fyers.discovery import discover_expired_futures, reserve_expired_requests
+from nais.sources.fyers.discovery import discover_active_futures, discover_expired_futures, reserve_expired_requests
 from nais.sources.fyers.history import FyersDataError
 
 
 class FakeDiscovery:
+    def futures_chain(self, data):
+        assert data == {"symbol": "NSE:NIFTY50-INDEX"}
+        return {"s": "ok", "data": [
+            {"symbol": "NSE:NIFTY50-INDEX", "expiry": ""},
+            {"symbol": "NSE:NIFTY27JANFUT", "expiry": "1801065600"},
+        ]}
+
     def expiry_dates(self, data):
         assert data["symbol"] == "NSE:NIFTY50-INDEX"
         return {"s": "ok", "data": {"expiry_dates": {"futures": ["2026-01-27", "2026-02-24"]}}}
@@ -48,3 +55,13 @@ def test_expired_request_budget_is_persisted_and_enforced(tmp_path: Path):
         reserve_expired_requests(
             ledger, request_count=1, request_day=date(2026, 12, 17)
         )
+
+
+def test_discover_active_futures_skips_underlying_and_keeps_exact_symbols():
+    rows = discover_active_futures(
+        FakeDiscovery(), underlying="NSE:NIFTY50-INDEX",
+        start=date(2026, 12, 1), end=date(2026, 12, 31),
+    )
+    assert len(rows) == 1
+    assert rows[0]["symbol"] == "NSE:NIFTY27JANFUT"
+    assert rows[0]["contract_type"] == "active"
