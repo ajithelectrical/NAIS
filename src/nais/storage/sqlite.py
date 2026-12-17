@@ -1,30 +1,37 @@
-"""SQLite ledger for captured NSE source artifacts."""
+"""Versioned SQLite storage for captured NSE source artifacts."""
 from __future__ import annotations
 
 import sqlite3
+from datetime import date, datetime
 from pathlib import Path
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS nse_artifact_ledger (
-    artifact_id INTEGER PRIMARY KEY,
-    report_id TEXT NOT NULL,
-    exchange_date TEXT NOT NULL,
-    filename TEXT NOT NULL,
-    source_url TEXT NOT NULL,
-    local_path TEXT NOT NULL,
-    sha256 TEXT NOT NULL CHECK(length(sha256) = 64),
-    byte_count INTEGER NOT NULL CHECK(byte_count >= 0),
-    retrieved_at TEXT NOT NULL,
-    media_type TEXT,
-    schema_version TEXT,
-    validation_status TEXT NOT NULL DEFAULT 'captured' CHECK(validation_status IN ('captured','valid','quarantined')),
-    validation_message TEXT,
-    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-    UNIQUE(report_id, exchange_date, sha256)
-);
-CREATE INDEX IF NOT EXISTS idx_nse_artifact_date
-    ON nse_artifact_ledger(exchange_date, report_id);
-"""
+LATEST_SCHEMA_VERSION = 1
+
+_MIGRATIONS: dict[int, str] = {
+    1: """
+    CREATE TABLE IF NOT EXISTS nse_artifact_ledger (
+        artifact_id INTEGER PRIMARY KEY,
+        report_id TEXT NOT NULL,
+        exchange_date TEXT NOT NULL,
+        filename TEXT NOT NULL,
+        source_url TEXT NOT NULL,
+        local_path TEXT NOT NULL,
+        sha256 TEXT NOT NULL CHECK(length(sha256) = 64),
+        byte_count INTEGER NOT NULL CHECK(byte_count >= 0),
+        retrieved_at TEXT NOT NULL,
+        media_type TEXT,
+        schema_version TEXT,
+        validation_status TEXT NOT NULL DEFAULT 'captured'
+            CHECK(validation_status IN ('captured','valid','quarantined')),
+        validation_message TEXT,
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+        UNIQUE(report_id, exchange_date, sha256)
+    );
+    CREATE INDEX IF NOT EXISTS idx_nse_artifact_date
+        ON nse_artifact_ledger(exchange_date, report_id);
+    """,
+}
+
 
 def connect(database_path: Path | str) -> sqlite3.Connection:
     """Open a local SQLite database with foreign keys and busy timeout enabled."""
@@ -36,10 +43,26 @@ def connect(database_path: Path | str) -> sqlite3.Connection:
     connection.execute("PRAGMA busy_timeout = 10000")
     return connection
 
+
 def initialize(database_path: Path | str) -> None:
-    """Create the ingestion ledger schema idempotently."""
+    """Apply pending schema migrations and reject databases from a newer app."""
     with connect(database_path) as connection:
-        connection.executescript(SCHEMA)
+        current = int(connection.execute("PRAGMA user_version").fetchone()[0])
+        if current > LATEST_SCHEMA_VERSION:
+            raise RuntimeError(
+                f"database schema version {current} is newer than supported "
+                f"version {LATEST_SCHEMA_VERSION}"
+            )
+        for version in range(current + 1, LATEST_SCHEMA_VERSION + 1):
+            migration = _MIGRATIONS.get(version)
+            if migration is None:
+                raise RuntimeError(f"missing database migration {version}")
+            connection.executescript(
+                "BEGIN IMMEDIATE;\n"
+                + migration
+                + f"\nPRAGMA user_version = {version};\nCOMMIT;"
+            )
+
 
 def record_artifact(
     database_path: Path | str,
@@ -54,17 +77,29 @@ def record_artifact(
     retrieved_at: str,
     media_type: str | None = None,
     schema_version: str | None = None,
-    validation_status: str = 'captured',
+    validation_status: str = "captured",
     validation_message: str | None = None,
 ) -> tuple[int, bool]:
     """Insert provenance once; return (artifact_id, inserted_new_record)."""
     if not report_id.strip() or not filename.strip():
         raise ValueError("report_id and filename must be non-empty")
+    try:
+        parsed_date = date.fromisoformat(exchange_date)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("exchange_date must be an ISO YYYY-MM-DD date") from exc
+    if parsed_date.isoformat() != exchange_date:
+        raise ValueError("exchange_date must use canonical YYYY-MM-DD format")
+    try:
+        timestamp = datetime.fromisoformat(retrieved_at)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("retrieved_at must be an ISO-8601 timestamp") from exc
+    if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+        raise ValueError("retrieved_at must include a timezone offset")
     if len(sha256) != 64 or any(c not in "0123456789abcdef" for c in sha256.lower()):
         raise ValueError("sha256 must be a 64-character hexadecimal digest")
     if byte_count < 0:
         raise ValueError("byte_count cannot be negative")
-    if validation_status not in {'captured', 'valid', 'quarantined'}:
+    if validation_status not in {"captured", "valid", "quarantined"}:
         raise ValueError("invalid validation_status")
     if not source_url.startswith("https://"):
         raise ValueError("source_url must use HTTPS")
