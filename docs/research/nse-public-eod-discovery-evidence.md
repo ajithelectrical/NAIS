@@ -1,45 +1,47 @@
 # NSE Public EOD Report Discovery — Evidence Note
 
-**Reviewed:** 2026-12-17  
+**Reviewed:** 2026-12-18  
 **Status:** Research evidence only; no production discovery adapter authorized by this note.
 
 ## Official public report surfaces
 
-1. NSE's [Capital Market / All Reports page](https://www.nseindia.com/all-reports) lists **CM-UDiFF Common Bhavcopy Final (zip)**. The same page explicitly marks the older CM Bhavcopy CSV and CM Common Bhavcopy CSV as discontinued from 8 July 2024 and directs users to the UDiFF ZIP report.
-2. NSE's [Derivatives / All Reports page](https://www.nseindia.com/all-reports-derivatives) lists **F&O-UDiFF Common Bhavcopy Final (zip)**. The older F&O Bhavcopy CSV and F&O Common Bhavcopy CSV are likewise marked discontinued from 8 July 2024.
-3. NSE's [Forms & Formats — Members page](https://www.nseindia.com/static/resources/forms-formats-members) lists UDiFF Bhavcopy file categories and segment coverage (CM/COM and FO/CD), and references the 22 May 2024 standardization circular. This is useful format context, but it is a member-facing forms page and does not define a public report-discovery API.
-4. NSE circular [NSE/MSD/74764 dated 18 June 2026](https://nsearchives.nseindia.com/content/circulars/MSD74764.pdf) describes phased availability of segment Bhavcopy .DAT files on Extranet and says .MS/.MD dissemination and broadcasts are to be discontinued from 12 October 2026. It identifies website report pages as the website display locations. This is a separate dissemination channel and must not be conflated with the UDiFF ZIP report listing.
+1. NSE's [Capital Market / All Reports page](https://www.nseindia.com/all-reports) lists **CM-UDiFF Common Bhavcopy Final (zip)**. It also marks the older CM Bhavcopy CSV and CM Common Bhavcopy CSV as discontinued from 8 July 2024.
+2. NSE's [Derivatives / All Reports page](https://www.nseindia.com/all-reports-derivatives) lists **F&O-UDiFF Common Bhavcopy Final (zip)**. Older derivatives Bhavcopy CSV formats are marked discontinued from 8 July 2024.
+3. NSE's [Forms & Formats — Members page](https://www.nseindia.com/static/resources/forms-formats-members) describes UDiFF as the Unified Distilled File Formats standard. Its page, marked updated 30 June 2026, lists UDiFF guidance versions 1.0, 2.0, 3.0 and 4.0, a UDiFF catalogue, and separate Trade File and Bhavcopy File format/test-report resources for CM, FO, CD and COM. The Bhavcopy test-report resource is listed as 88.6 KB. The page also lists the 22 May 2024 standardization circular (NSE/MSD/62142).
+4. NSE circular [NSE/MSD/74764 dated 18 June 2026](https://nsearchives.nseindia.com/content/circulars/MSD74764.pdf) describes phased availability of segment Bhavcopy .DAT files on Extranet. It gives CM and FO Extranet paths and says .MS/.MD dissemination and broadcasts are to be discontinued effective 12 October 2026. This is a distinct dissemination mode and must not be conflated with public UDiFF ZIP reports.
+5. NSE's indexed public report catalogue also lists a **Bhavcopy File (DAT)** entry. The current NAIS first-slice scope remains the public CM and FO UDiFF ZIP categories; no Extranet authentication or .DAT integration is authorized by this note.
+
+## Format-evidence findings (18 December 2026)
+
+- The official NSE Forms & Formats page confirms that UDiFF documentation and catalogue versions through 4.0 are published, and that Bhavcopy format/test-report resources are listed for both CM and FO.
+- The page presents CM and FO as segment entries in the same Bhavcopy resource table. This establishes that official resources exist, but the indexed page text alone does not prove the exact segment-specific field differences or that one sample file can substitute for the other.
+- This run could retrieve the official page's indexed text, but the page itself was not accessible to the browser open operation. The linked guidance PDFs, catalogue workbook and test-report archive were therefore **not downloaded or inspected** in this run.
+- Accordingly, no field names, types, nullability, key constraints, timestamp rules, or canonical OHLCV mappings are asserted here. The existing synthetic ZIP fixtures remain structural test fixtures only, not official schema evidence.
+- The official report catalogue and the member-facing format resources serve different purposes: report-category listing does not by itself define a public programmatic discovery API.
 
 ## Engineering conclusions
 
-- Keep the initial public EOD discovery scope explicitly limited to the official CM and FO UDiFF Bhavcopy report categories unless the approved roadmap expands it.
-- Treat CM and FO as separate report identities. Do not infer that their ZIP payloads share identical schemas or filenames.
-- The public pages are dynamic report catalogues. Their visible listing establishes report category availability, but the reviewed official material does **not** specify a stable anonymous JSON endpoint, response schema, pagination contract, date-selection contract, or supported rate limits for programmatic discovery.
-- Do not implement an adapter against an undocumented endpoint merely because a third-party package or browser inspection suggests one. Such material may be used as a lead for further verification, not as an official API contract.
-- The official pages expose historical report selection in the UI, but the exact programmatic retrieval contract and historical availability window remain unverified.
-- The current capture pipeline accepts an explicit report URL and report identity. It does not yet discover report candidates from NSE pages, and its synthetic ZIP fixtures are not official NSE sample files.
+- Keep initial public EOD discovery limited to official CM and FO UDiFF Bhavcopy report categories unless the approved roadmap expands it.
+- Treat CM and FO as separate report identities. Do not infer identical payload schemas, filename rules, or field semantics.
+- Do not implement an adapter against an undocumented endpoint merely because a third-party package or browser inspection suggests one.
+- Do not infer a programmatic date-selection contract, pagination behaviour, historical availability window or supported rate limits from the catalogue's user interface.
+- The current capture pipeline accepts an explicit report URL and report identity. It does not yet discover report candidates from NSE pages.
 
 ## Next verification gates
 
-1. Obtain an official NSE-supported discovery interface/contract or complete a carefully bounded, read-only review of the public report page's current link metadata, with no authentication bypass or undocumented high-volume access.
-2. Verify how the page selects the requested exchange date and how missing/non-trading-day reports are represented.
-3. Capture sanitized official-page fixtures for CM and FO separately; never commit downloaded market data unless redistribution rights are confirmed.
-4. Obtain official CM and FO UDiFF sample/schema evidence before field-level parsing or canonical market-bar mapping.
-5. Add deterministic discovery tests for date filtering, missing reports, duplicate links, unknown report types, and URL host validation before enabling unattended retrieval.
+1. Retrieve and inspect the current official UDiFF guidance document, catalogue and CM/FO Bhavcopy test-report resources individually; record exact versions, file hashes and relevant schema sections.
+2. Verify whether the test-report resource supplies separate CM and FO payloads or a combined archive with distinguishable segment samples.
+3. Inspect the public catalogue's bounded, read-only link metadata and determine whether an official, reproducible date-selection/download contract exists. Do not bypass authentication or use high-volume probing.
+4. Verify how missing/non-trading-day reports are represented.
+5. Create sanitized, segment-specific fixtures only from official samples where redistribution/use permits; otherwise create derived synthetic fixtures with documented provenance and no exchange market data.
+6. Add deterministic discovery tests for date filtering, missing reports, duplicate links, unknown report types and URL host validation before enabling unattended retrieval.
 
 ## Explicit non-goals
 
 This evidence note does not authorize broker feeds, authenticated Extranet access, live market-data collection, canonical OHLCV mapping, analytics engines, or changes to Quarter Theory / Virgin / VWAP methodology. No credentials or market-data payloads are included.
 
-## Follow-up public-page observation (17 December 2026)
+## Prior public-page observation (17 December 2026)
 
-A fresh indexed retrieval of NSE's public pages returned the following additional observations:
+A prior indexed retrieval showed a dated CM report group for 29 October 2026, including a displayed filename `BhavCopy_NSE_CM_0_0_0_20261029_F_0000.csv.zip`. The derivatives page showed other segment groups and the F&O UDiFF category, but the excerpt did not expose a dated FO link. A direct page-open attempt then returned a regional service-unavailable response. These observations do not establish a reusable URL template or request contract.
 
-- The CM catalogue retrieval showed a dated report group for **29 October 2026**, including a file displayed as `BhavCopy_NSE_CM_0_0_0_20261029_F_0000.csv.zip`.
-- The derivatives catalogue retrieval showed dated UDiFF report groups for other segments (including COM and CD) and continues to list **F&O-UDiFF Common Bhavcopy Final (zip)** as a selectable report category. The retrieved excerpt did not expose a dated FO download link.
-- These indexed results confirm that dated UDiFF file links are rendered in the public report catalogue, but they do not reveal the underlying request contract, supported query parameters, or a stable programmatic date-selection interface.
-- A direct page-open attempt from this environment returned a regional service-unavailable message. Therefore, the live page HTML, link targets, and request sequence could not be independently inspected in this run.
-
-Sources checked: [NSE CM All Reports](https://www.nseindia.in/all-reports), [NSE Derivatives All Reports](https://nseindia.in/all-reports-derivatives), and [NSE circular NSE/MSD/74764](https://nsearchives.nseindia.com/content/circulars/MSD74764.pdf).
-
-**Decision:** keep automated discovery blocked pending a reproducible, officially supportable link/date contract. Do not derive URL templates from one indexed filename, and do not treat search-engine indexed text as a substitute for official API documentation.
+**Decision:** continue format-document inspection before schema implementation. Keep automated public-page discovery blocked until a reproducible, supportable date/link contract is established.
