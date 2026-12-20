@@ -1,13 +1,13 @@
 # NSE Public EOD Report Discovery — Evidence Note
 
-**Reviewed:** 2026-12-19  
+**Reviewed:** 2026-12-20  
 **Status:** Research evidence only; no production discovery adapter authorized by this note.
 
 ## Official public report surfaces
 
 1. NSE's [Capital Market / All Reports page](https://www.nseindia.com/all-reports) lists **CM-UDiFF Common Bhavcopy Final (zip)**. It also marks the older CM Bhavcopy CSV and CM Common Bhavcopy CSV as discontinued from 8 July 2024.
 2. NSE's [Derivatives / All Reports page](https://www.nseindia.com/all-reports-derivatives) lists **F&O-UDiFF Common Bhavcopy Final (zip)**. Older derivatives Bhavcopy CSV formats are marked discontinued from 8 July 2024.
-3. NSE's [Forms & Formats — Members page](https://www.nseindia.com/static/resources/forms-formats-members) describes UDiFF as the Unified Distilled File Formats standard. Its page, marked updated 30 June 2026, lists UDiFF guidance versions 1.0, 2.0, 3.0 and 4.0, a UDiFF catalogue, and separate Trade File and Bhavcopy File format/test-report resources for CM, FO, CD and COM. The Bhavcopy test-report resource is listed as 88.6 KB. The page also lists the 22 May 2024 standardization circular (NSE/MSD/62142).
+3. NSE's [Forms & Formats — Members page](https://www.nseindia.com/static/resources/forms-formats-members) describes UDiFF as the Unified Distilled File Formats standard. Its page, marked updated 30 June 2026, lists UDiFF guidance versions 1.0 through 5.0, a UDiFF catalogue, and separate Trade File and Bhavcopy File format/test-report resources for CM, FO, CD and COM. The Bhavcopy test-report resource is listed as 88.6 KB. The page also lists the 22 May 2024 standardization circular (NSE/MSD/62142).
 4. NSE circular [NSE/MSD/59875 dated 21 December 2023](https://nsearchives.nseindia.com/content/circulars/MSD59875.pdf) explicitly states that the SEBI UDiFF guidance document, UDiFF trade/Bhavcopy formats and sample test files were made available under the UDiFF tab on the NSE Forms & Formats page. This confirms the official provenance of the listed resource family, but does not replace direct inspection of the current files.
 5. NSE circular [NSE/MSD/74764 dated 18 June 2026](https://nsearchives.nseindia.com/content/circulars/MSD74764.pdf) describes phased availability of segment Bhavcopy .DAT files on Extranet. Its original 12 October 2026 discontinuation date for legacy .MS/.MD dissemination was subsequently revised; see the 30 October 2026 update below. This is a distinct dissemination mode and must not be conflated with public UDiFF ZIP reports.
 6. NSE's indexed public report catalogue also lists a **Bhavcopy File (DAT)** entry. The current NAIS first-slice scope remains the public CM and FO UDiFF ZIP categories; no Extranet authentication or .DAT integration is authorized by this note.
@@ -62,3 +62,16 @@ The earlier 12 October 2026 discontinuation statement must not be treated as an 
 ### Remaining evidence gate
 
 Directly retrieve the NSE-linked Bhavcopy format workbook and test ZIP through an accessible official channel, inspect archive contents without redistributing market data, identify whether the sample reports are segment-distinguishable, and record checksums plus permitted-use constraints. Until then, do not implement schema-specific CM/FO parsing from assumed headers.
+
+
+## Follow-up public catalogue observation (20 December 2026)
+
+- Fresh indexed retrieval of NSE's official CM All Reports page exposed **CM-UDiFF Common Bhavcopy Final (zip)** with the displayed file `BhavCopy_NSE_CM_0_0_0_20261217_F_0000.csv.zip`.
+- Fresh indexed retrieval of NSE's official derivatives All Reports page exposed **F&O-UDiFF Common Bhavcopy Final (zip)** with the displayed file `BhavCopy_NSE_FO_0_0_0_20261217_F_0000.csv.zip`.
+- Fresh retrieval of the official Forms & Formats page now lists UDiFF guidance **Version 5.0 (112 KB)** in addition to versions 1.0–4.0. The previously recorded version inventory was therefore incomplete. This page observation establishes that version 5.0 is listed, but does not establish its effective date, compatibility rules, or whether the Bhavcopy format workbook/test archive has changed to match it.
+- The catalogue snippets show dated report names for both CM and FO for 17 December 2026. This is stronger evidence of current dated listing than the earlier CM-only indexed observation, but search-indexed page text still does not establish the underlying HTTP request contract, pagination, date selection, missing-day semantics, or historical availability window.
+- The NSE circular NSE/MSD/77208 dated 30 October 2026 remains the latest located official revision for the separate legacy Extranet/.MS/.MD/NNF dissemination transition: its revised discontinuation date is 9 January 2027. This does not alter NAIS's approved public UDiFF ZIP scope.
+
+### Updated decision
+
+Before implementing schema-specific parsing, retrieve and inspect the newly listed UDiFF guidance v5.0 and determine whether the current Bhavcopy format workbook/test ZIP are aligned with it. Preserve the CM and FO dated catalogue observations as evidence only; do not derive URL templates or unattended discovery behaviour from the displayed filenames. No live market data was downloaded or committed in this review.
