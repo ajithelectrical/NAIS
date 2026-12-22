@@ -63,3 +63,10 @@ def test_empty_lines_are_counted_but_not_treated_as_records():
     result = inspect_udiff_zip(data)
     assert result.row_count == 2
     assert result.empty_row_count == 1
+
+
+def test_read_normalizes_headers_consistently_and_skips_blank_rows():
+    data = zipped("x.csv", b" a , b \n1,2\n\n,\n3,4\n")
+    result = read_udiff_zip(data)
+    assert result.headers == ("a", "b")
+    assert result.rows == ({"a": "1", "b": "2"}, {"a": "3", "b": "4"})

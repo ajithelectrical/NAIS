@@ -109,6 +109,11 @@ def read_udiff_zip(
     with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
         with archive.open(inspection.member_name, "r") as raw:
             text = io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")
-            reader = csv.DictReader(text)
-            rows = tuple(dict(row) for row in reader if row and any((v or "").strip() for v in row.values()))
+            reader = csv.reader(text, strict=True)
+            next(reader)  # Header already validated and normalized by inspection.
+            rows = tuple(
+                dict(zip(inspection.headers, row, strict=True))
+                for row in reader
+                if row and any(cell.strip() for cell in row)
+            )
     return UDiFFTable(inspection.member_name, inspection.headers, rows)
